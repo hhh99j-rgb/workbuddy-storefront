@@ -1,0 +1,11 @@
+.publish-profile{margin-top:20px;padding:18px;border:1px solid #dce6db;background:#f8fbf6;border-radius:5px}
+.publish-profile h3{margin:0;font-size:17px}
+.publish-profile p:not(.eyebrow){margin:5px 0 16px;color:#68786d;font-size:12px;line-height:1.65}
+.listing-readiness{display:block;margin-top:7px;padding:0;border:0;background:transparent;color:#a76620;font-size:11px;text-decoration:underline;cursor:pointer}
+.listing-readiness.ready{color:#28704a}
+.listing-check-summary{display:flex;align-items:baseline;gap:10px;margin:0 0 13px;padding:14px 15px;background:#fff5e8;color:#8b5a20}
+.listing-check-summary.ready{background:#edf5eb;color:#2f7048}
+.listing-check-summary b{font-size:24px}
+.listing-check-summary span{font-size:13px}
+.listing-check-list li{gap:3px}
+.listing-check-list li span{color:#7b776d;font-size:12px}
