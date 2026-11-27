@@ -35,4 +35,20 @@ export const products = [
       { id: 'green-l', color: '绿色恐龙房子窝', size: 'L码（适合20斤内猫猫/10斤内狗）', stock: 10 },
     ],
   },
+  {
+    id: 'stainless-steel-strainer', name: '不锈钢木柄粉篱漏勺', category: '厨房用具', price: 12.9, stock: 20,
+    image: 'https://cbu01.alicdn.com/img/ibank/O1CN01GyyBWZ2BwAnh21Nlz_!!2213944618402-0-cib.jpg',
+    description: '不锈钢材质，木柄握持，适合捞面、烫菜与沥水。请选择款式与尺寸；店铺会在处理订单时再次确认货源。',
+    variants: [
+      { id: 'b-12', color: 'B款直身原木柄', size: '12cm', price: 12.9, stock: 20 },
+      { id: 'b-14', color: 'B款直身原木柄', size: '14cm', price: 15.6, stock: 20 },
+      { id: 'b-16', color: 'B款直身原木柄', size: '16cm', price: 18.2, stock: 20 },
+      { id: 'b-18', color: 'B款直身原木柄', size: '18cm', price: 20.9, stock: 20 },
+      { id: 'b-20', color: 'B款直身原木柄', size: '20cm', price: 23.3, stock: 20 },
+      { id: 'a-12', color: 'A款斜身红色木柄（加固）', size: '12cm', price: 15.6, stock: 20 },
+      { id: 'a-14', color: 'A款斜身红色木柄（加固）', size: '14cm', price: 18.4, stock: 20 },
+      { id: 'a-16', color: 'A款斜身红色木柄（加固）', size: '16cm', price: 21.1, stock: 20 },
+      { id: 'a-18', color: 'A款斜身红色木柄（加固）', size: '18cm', price: 23.8, stock: 20 },
+    ],
+  },
 ];
