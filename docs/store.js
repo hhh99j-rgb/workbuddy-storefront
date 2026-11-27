@@ -1,4 +1,4 @@
-import { products } from './products.js';
+const { products } = await import(`./products.js${new URL(import.meta.url).search}`);
 
 const mount = document.querySelector('#storefront');
 const storageKey = 'workbuddy-demo-cart-v1';
