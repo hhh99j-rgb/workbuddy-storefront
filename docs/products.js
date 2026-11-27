@@ -51,4 +51,14 @@ export const products = [
       { id: 'a-18', color: 'A款斜身红色木柄（加固）', size: '18cm', price: 23.8, stock: 20 },
     ],
   },
+  {
+    id: 'winter-slippers', name: '厚底加绒保暖棉拖鞋', category: '居家日用', price: 8.35, stock: 20,
+    image: './assets/sourced/winter-slippers-main.jpg',
+    description: '厚底加绒棉拖鞋，适合秋冬室内家居穿着。下单前请选择适用尺码；店铺会在处理订单时再次确认供货。',
+    variants: [
+      { id: 'slipper-36-37', size: '36—37（适合35—36）', price: 8.35, stock: 20 },
+      { id: 'slipper-38-39', size: '38—39（适合37—38）', price: 8.35, stock: 20 },
+      { id: 'slipper-40-41', size: '40—41（适合39—40）', price: 8.35, stock: 20 },
+    ],
+  },
 ];
