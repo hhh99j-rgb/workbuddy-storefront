@@ -6,6 +6,7 @@ let cart = readCart();
 let activeCategory = '全部';
 let query = '';
 let selectedVariant = null;
+let selectedColor = null;
 
 function readCart() {
   try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
@@ -67,10 +68,14 @@ function openProduct(id) {
   if (!product) return;
   const variants = product.variants || [];
   selectedVariant = variants.some((variant) => variant.id === selectedVariant) ? selectedVariant : variants[0]?.id || null;
+  selectedColor = variants.some((variant) => variant.color === selectedColor) ? selectedColor : variants[0]?.color || null;
   const draw = () => {
-    const choices = variants.length ? `<div class="variant-picker"><b>选择颜色与尺寸</b><div>${variants.map((variant) => `<button type="button" class="variant ${variant.id === selectedVariant ? 'active' : ''}" data-variant="${escape(variant.id)}"><span>${escape(variant.color)}</span><small>${escape(variant.size)} · 店铺可接单 ${variant.stock} 件</small></button>`).join('')}</div></div>` : '';
+    const colors = [...new Set(variants.map((variant) => variant.color))];
+    const sizes = variants.filter((variant) => variant.color === selectedColor);
+    const choices = variants.length ? `<div class="variant-picker"><b>选择颜色</b><div class="variant-colors">${colors.map((color) => `<button type="button" class="variant color ${color === selectedColor ? 'active' : ''}" data-color="${escape(color)}">${escape(color)}</button>`).join('')}</div><b>选择尺寸</b><div class="variant-sizes">${sizes.map((variant) => `<button type="button" class="variant size ${variant.id === selectedVariant ? 'active' : ''}" data-variant="${escape(variant.id)}"><span>${escape(variant.size)}</span><small>¥${Number(variant.price).toFixed(2)} · 可接单 ${variant.stock} 件</small></button>`).join('')}</div></div>` : '';
     const active = variants.find((variant) => variant.id === selectedVariant);
     overlay(`<button class="close" data-close aria-label="关闭">×</button><div class="detail"><img src="${escape(product.image)}" alt="${escape(product.name)}"><div><p class="eyebrow">${escape(product.category)}</p><h2>${escape(product.name)}</h2><strong>${money(active?.price || product.price)}</strong><p>${escape(product.description)}</p>${choices}<p class="fine-print">下单后由店主确认货源与配送；当前公开站不收取真实付款。</p><div class="product-actions"><button class="button quiet" data-detail-add="${escape(id)}">加入购物车</button><button class="button primary" data-detail-buy="${escape(id)}">立即购买</button></div></div></div>`);
+    mount.querySelectorAll('[data-color]').forEach((button) => button.addEventListener('click', () => { selectedColor = button.dataset.color; selectedVariant = variants.find((variant) => variant.color === selectedColor)?.id || null; draw(); }));
     mount.querySelectorAll('[data-variant]').forEach((button) => button.addEventListener('click', () => { selectedVariant = button.dataset.variant; draw(); }));
     mount.querySelector('[data-detail-add]')?.addEventListener('click', () => { add(id, selectedVariant); mount.querySelector('#dialog-root').innerHTML = ''; });
     mount.querySelector('[data-detail-buy]')?.addEventListener('click', () => { cart = [{ productId: id, variantId: selectedVariant, quantity: 1 }]; saveCart(); openCart(true); });
