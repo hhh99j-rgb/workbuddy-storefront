@@ -21,7 +21,7 @@ export const products = [
   },
   {
     id: 'cat-dog-house', name: '封闭保暖猫狗窝', category: '宠物用品', price: 29.9, stock: 12,
-    image: 'https://cbu01.alicdn.com/img/ibank/O1CN01fbdgKC2GIOXonlR6O_!!2220693708992-0-cib.jpg',
+    image: './assets/sourced/cat-dog-house-main.jpg',
     description: '棉质封闭式宠物窝，适合冬季与四季日常使用。下单前请选择颜色和适用尺寸；店铺会在处理订单时再次确认供货。',
     variants: [
       { id: 'brown-s', color: '棕色小熊房子窝', size: 'S码（适合5斤内猫猫/2斤内狗）', stock: 12 },
@@ -37,7 +37,7 @@ export const products = [
   },
   {
     id: 'stainless-steel-strainer', name: '不锈钢木柄粉篱漏勺', category: '厨房用具', price: 12.9, stock: 20,
-    image: 'https://cbu01.alicdn.com/img/ibank/O1CN01GyyBWZ2BwAnh21Nlz_!!2213944618402-0-cib.jpg',
+    image: './assets/sourced/stainless-steel-strainer-main.jpg',
     description: '不锈钢材质，木柄握持，适合捞面、烫菜与沥水。请选择款式与尺寸；店铺会在处理订单时再次确认货源。',
     variants: [
       { id: 'b-12', color: 'B款直身原木柄', size: '12cm', price: 12.9, stock: 20 },
