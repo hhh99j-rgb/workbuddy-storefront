@@ -5,6 +5,7 @@ const storageKey = 'workbuddy-demo-cart-v1';
 let cart = readCart();
 let activeCategory = '全部';
 let query = '';
+let selectedVariant = null;
 
 function readCart() {
   try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
@@ -47,9 +48,9 @@ function bind() {
   mount.querySelector('[data-orders]')?.addEventListener('click', openOrders);
 }
 
-function add(id) {
-  const line = cart.find((item) => item.productId === id);
-  if (line) line.quantity += 1; else cart.push({ productId: id, quantity: 1 });
+function add(id, variantId = null) {
+  const line = cart.find((item) => item.productId === id && item.variantId === variantId);
+  if (line) line.quantity += 1; else cart.push({ productId: id, variantId, quantity: 1 });
   saveCart(); render(); toast('已加入演示购物车');
 }
 
@@ -63,16 +64,24 @@ function overlay(content) {
 function openProduct(id) {
   const product = products.find((item) => item.id === id);
   if (!product) return;
-  overlay(`<button class="close" data-close aria-label="关闭">×</button><div class="detail"><img src="${escape(product.image)}" alt="${escape(product.name)}"><div><p class="eyebrow">${escape(product.category)}</p><h2>${escape(product.name)}</h2><strong>${money(product.price)}</strong><p>${escape(product.description)}</p><p class="fine-print">图片与规格尚未核验，当前为演示展示。</p><div class="product-actions"><button class="button quiet" data-detail-add="${escape(id)}">加入购物车</button><button class="button primary" data-detail-buy="${escape(id)}">立即购买</button></div></div></div>`);
-  mount.querySelector('[data-detail-add]')?.addEventListener('click', () => { add(id); mount.querySelector('#dialog-root').innerHTML = ''; });
-  mount.querySelector('[data-detail-buy]')?.addEventListener('click', () => { cart = [{ productId: id, quantity: 1 }]; saveCart(); openCart(true); });
+  const variants = product.variants || [];
+  selectedVariant = variants.some((variant) => variant.id === selectedVariant) ? selectedVariant : variants[0]?.id || null;
+  const draw = () => {
+    const choices = variants.length ? `<div class="variant-picker"><b>选择颜色与尺寸</b><div>${variants.map((variant) => `<button type="button" class="variant ${variant.id === selectedVariant ? 'active' : ''}" data-variant="${escape(variant.id)}"><span>${escape(variant.color)}</span><small>${escape(variant.size)} · 店铺可接单 ${variant.stock} 件</small></button>`).join('')}</div></div>` : '';
+    overlay(`<button class="close" data-close aria-label="关闭">×</button><div class="detail"><img src="${escape(product.image)}" alt="${escape(product.name)}"><div><p class="eyebrow">${escape(product.category)}</p><h2>${escape(product.name)}</h2><strong>${money(product.price)}</strong><p>${escape(product.description)}</p>${choices}<p class="fine-print">下单后由店主确认货源与配送；当前公开站不收取真实付款。</p><div class="product-actions"><button class="button quiet" data-detail-add="${escape(id)}">加入购物车</button><button class="button primary" data-detail-buy="${escape(id)}">立即购买</button></div></div></div>`);
+    mount.querySelectorAll('[data-variant]').forEach((button) => button.addEventListener('click', () => { selectedVariant = button.dataset.variant; draw(); }));
+    mount.querySelector('[data-detail-add]')?.addEventListener('click', () => { add(id, selectedVariant); mount.querySelector('#dialog-root').innerHTML = ''; });
+    mount.querySelector('[data-detail-buy]')?.addEventListener('click', () => { cart = [{ productId: id, variantId: selectedVariant, quantity: 1 }]; saveCart(); openCart(true); });
+  };
+  draw();
 }
 
 function cartLines() {
   return cart.map((line) => {
     const product = products.find((item) => item.id === line.productId);
     if (!product) return '';
-    return `<article class="cart-line"><img src="${escape(product.image)}" alt=""><div><b>${escape(product.name)}</b><small>${money(product.price)} × ${line.quantity}</small></div><div class="quantity"><button type="button" data-quantity="-1" data-id="${escape(product.id)}" aria-label="减少">−</button><span>${line.quantity}</span><button type="button" data-quantity="1" data-id="${escape(product.id)}" aria-label="增加">+</button></div></article>`;
+    const variant = product.variants?.find((item) => item.id === line.variantId);
+    return `<article class="cart-line"><img src="${escape(product.image)}" alt=""><div><b>${escape(product.name)}</b><small>${variant ? `${escape(variant.color)} · ${escape(variant.size)} · ` : ''}${money(product.price)} × ${line.quantity}</small></div><div class="quantity"><button type="button" data-quantity="-1" data-id="${escape(product.id)}" data-variant-id="${escape(line.variantId || '')}" aria-label="减少">−</button><span>${line.quantity}</span><button type="button" data-quantity="1" data-id="${escape(product.id)}" data-variant-id="${escape(line.variantId || '')}" aria-label="增加">+</button></div></article>`;
   }).join('');
 }
 
@@ -80,7 +89,7 @@ function openCart(checkout = false) {
   const total = cart.reduce((sum, line) => sum + (products.find((item) => item.id === line.productId)?.price || 0) * line.quantity, 0);
   overlay(`<button class="close" data-close aria-label="关闭">×</button><p class="eyebrow">演示购物车</p><h2>${checkout ? '确认演示订单' : '购物车'}</h2><div class="cart-lines">${cart.length ? cartLines() : '<p class="empty">购物车还是空的。</p>'}</div><div class="total"><span>商品合计</span><b>${money(total)}</b></div><p class="fine-print">不需要输入姓名、手机号、地址或支付信息。提交后仅在当前浏览器生成演示记录，不会真实下单或扣款。</p>${cart.length ? `<button type="button" class="button primary full" data-demo-order>生成演示订单</button>` : ''}`);
   mount.querySelectorAll('[data-quantity]').forEach((button) => button.addEventListener('click', () => {
-    const item = cart.find((line) => line.productId === button.dataset.id);
+    const item = cart.find((line) => line.productId === button.dataset.id && String(line.variantId || '') === String(button.dataset.variantId || ''));
     if (item) item.quantity = Math.max(1, item.quantity + Number(button.dataset.quantity));
     saveCart(); openCart(checkout);
   }));

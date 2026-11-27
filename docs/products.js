@@ -19,4 +19,20 @@ export const products = [
     image: 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=900&q=80',
     description: '外出时方便为宠物补水。适用尺寸和清洁方式请下单前确认。',
   },
+  {
+    id: 'cat-dog-house', name: '封闭保暖猫狗窝', category: '宠物用品', price: 29.9, stock: 12,
+    image: 'https://cbu01.alicdn.com/img/ibank/O1CN01fbdgKC2GIOXonlR6O_!!2220693708992-0-cib.jpg',
+    description: '棉质封闭式宠物窝，适合冬季与四季日常使用。下单前请选择颜色和适用尺寸；店铺会在处理订单时再次确认供货。',
+    variants: [
+      { id: 'brown-s', color: '棕色小熊房子窝', size: 'S码（适合5斤内猫猫/2斤内狗）', stock: 12 },
+      { id: 'brown-m', color: '棕色小熊房子窝', size: 'M码（适合15斤内猫猫/6斤内狗）', stock: 12 },
+      { id: 'brown-l', color: '棕色小熊房子窝', size: 'L码（适合20斤内猫猫/10斤内狗）', stock: 10 },
+      { id: 'grey-s', color: '灰色长耳朵房子窝', size: 'S码（适合5斤内猫猫/2斤内狗）', stock: 12 },
+      { id: 'grey-m', color: '灰色长耳朵房子窝', size: 'M码（适合15斤内猫猫/6斤内狗）', stock: 12 },
+      { id: 'grey-l', color: '灰色长耳朵房子窝', size: 'L码（适合20斤内猫猫/10斤内狗）', stock: 10 },
+      { id: 'green-s', color: '绿色恐龙房子窝', size: 'S码（适合5斤内猫猫/2斤内狗）', stock: 12 },
+      { id: 'green-m', color: '绿色恐龙房子窝', size: 'M码（适合15斤内猫猫/6斤内狗）', stock: 12 },
+      { id: 'green-l', color: '绿色恐龙房子窝', size: 'L码（适合20斤内猫猫/10斤内狗）', stock: 10 },
+    ],
+  },
 ];
