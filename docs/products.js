@@ -61,4 +61,12 @@ export const products = [
       { id: 'slipper-40-41', size: '40—41（适合39—40）', price: 8.35, stock: 20 },
     ],
   },
+  {
+    id: 'deep-sleep-pet-bed', name: '深睡款保暖半包宠物窝', category: '宠物用品', price: 34.83, stock: 20,
+    image: './assets/sourced/deep-sleep-pet-bed-main.webp',
+    description: '半包圆窝设计，适合秋冬保暖与日常休息。下单请选择颜色与规格；店铺会在处理订单时再次确认货源。',
+    variants: [
+      { id: 'yellow-m', color: '花绒圆窝黄色', size: 'M', price: 34.83, stock: 20 },
+    ],
+  },
 ];
