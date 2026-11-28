@@ -708,7 +708,6 @@ function saveBulkSourceLinks() {
 }
 
 let listingProgressRun = 0;
-const LISTING_REVIEW_DELAY_MS = 360;
 
 function showListingProgress(sourceUrl) {
   const run = ++listingProgressRun;
@@ -733,9 +732,14 @@ function showListingProgress(sourceUrl) {
     if (noteRoot) noteRoot.textContent = note;
     return true;
   };
-  setTimeout(() => update(2, '处理中', '链接有效。正在核对可直接展示给顾客的六项资料。'), 80);
-  setTimeout(() => update(3, '处理中', '资料已整理。这个环节不联网读取 1688，正在立即生成审核结果。'), 180);
-  setTimeout(() => { if (update(3, '已完成', '审核单已生成。')) openQuickListingReview(sourceUrl); }, LISTING_REVIEW_DELAY_MS);
+  // Draw each stage once, then immediately open the review.  A listing import
+  // uses local snapshots, so it must never wait on an artificial timer.
+  requestAnimationFrame(() => {
+    if (!update(2, '处理中', '链接有效。正在核对可直接展示给顾客的六项资料。')) return;
+    requestAnimationFrame(() => {
+      if (update(3, '已完成', '审核单已生成。')) openQuickListingReview(sourceUrl);
+    });
+  });
 }
 
 function openQuickListingReview(sourceUrl) {
