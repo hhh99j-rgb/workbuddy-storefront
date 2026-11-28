@@ -523,6 +523,7 @@ function renderHome() {
 function renderFind() {
   const listed = state.products.filter((product) => product.status === '已上架').length;
   return `<section class="listing-hero"><div><p class="eyebrow">WORKBUDDY · 一键上货</p><h1>给我一个链接，<br>其余交给系统。</h1><p>粘贴你挑好的 1688 商品链接。系统会先整理主图、标题、规格、原价、自动售价与可接单库存；资料齐全后直接让你审核上架。</p></div><div class="listing-hero-stat"><b>${listed}</b><span>件商品正在顾客货架展示</span><a href="#shop">查看顾客货架 →</a></div></section>
+    <section class="source-search-card"><div><span class="listing-number">1688</span><div><b>先去挑货</b><small>输入关键词，直接跳转到 1688 搜索</small></div></div><label>搜索 1688 商品<input id="find-input" placeholder="例如：加绒棉拖鞋、宠物窝、厨房漏勺"></label><button class="outline" id="find-search">去 1688 搜索</button></section>
     <section class="direct-listing-card"><div class="direct-listing-head"><div><span class="listing-number">01</span><div><b>粘贴商品链接</b><small>一行一个；可同时粘贴多条</small></div></div><span class="private-mark">经营者可见</span></div><label for="bulk-source-links">1688 商品详情链接</label><textarea id="bulk-source-links" rows="4" placeholder="https://detail.1688.com/offer/……">${esc(state.sourcingLinks)}</textarea><div class="direct-listing-actions"><p>只接受 1688 HTTPS 商品详情页链接。你此前已挑选的商品会优先直接进入上货审核。</p><button class="primary" id="validate-bulk-links">读取资料并审核上货</button></div><div id="source-import-results"></div></section>
     <section class="listing-promise"><article><span>01</span><b>自动整理</b><p>主图、标题、规格、成本快照、售价与库存集中呈现。</p></article><article><span>02</span><b>一次审核</b><p>不让你在多个表单反复填写；只看一张结果单。</p></article><article><span>03</span><b>顾客可见</b><p>确认后进入 WorkBuddy 顾客货架，供应商资料仍只留后台。</p></article></section>`;
 }
@@ -1081,7 +1082,7 @@ function bind() {
   document.querySelector('#batch-open')?.addEventListener('click', batchEditor);
   document.querySelector('#batch-source-read')?.addEventListener('click', batchReadSourceInfo);
   document.querySelector('#publish-selected')?.addEventListener('click', showBatchPublish);
-  document.querySelector('#find-search')?.addEventListener('click', () => { const query = document.querySelector('#find-input').value.trim(); if (!query) { toast('先输入你想找的商品'); return; } window.open(get1688SearchUrl(query), '_blank', 'noopener,noreferrer'); });
+  document.querySelector('#find-search')?.addEventListener('click', () => { const query = document.querySelector('#find-input').value.trim(); if (!query) { toast('先输入你想找的商品'); return; } window.location.assign(get1688SearchUrl(query)); });
   document.querySelector('#bulk-source-links')?.addEventListener('input', (event) => { state.sourcingLinks = event.currentTarget.value; state.sourceImportPreview = null; document.querySelector('#source-import-results').innerHTML = ''; });
   const persistDefaults = () => {
     if (!document.querySelector('#default-category')) return;
