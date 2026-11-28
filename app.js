@@ -707,6 +707,37 @@ function saveBulkSourceLinks() {
   toast(`已保存 ${drafts.length} 件草稿：${filled} 件已自动预填，已在清单中选中`);
 }
 
+let listingProgressRun = 0;
+const LISTING_REVIEW_DELAY_MS = 360;
+
+function showListingProgress(sourceUrl) {
+  const run = ++listingProgressRun;
+  modal(`<div class="modal-title"><div><p class="eyebrow">正在准备上货</p><h2>请稍候，正在整理商品资料</h2></div><button class="icon" id="cancel-listing-progress">取消</button></div><section class="listing-progress"><div class="listing-progress-bar"><i id="listing-progress-fill"></i></div><ol><li class="active" data-listing-step="1"><i>1</i><div><b>正在校验商品链接</b><small>确认这是有效的 1688 商品详情页。</small></div><span>处理中</span></li><li data-listing-step="2"><i>2</i><div><b>正在整理可上架资料</b><small>整理本机已保存的标题、主图、规格、原价、售价与库存快照。</small></div><span>等待中</span></li><li data-listing-step="3"><i>3</i><div><b>正在生成上货审核单</b><small>审核完成前不会展示到顾客货架，也不会连接 1688 或发起付款。</small></div><span>等待中</span></li></ol><p id="listing-progress-note">当前使用本机商品资料快照；不会实时读取 1688 页面。</p></section>`);
+  const cancel = () => { if (run === listingProgressRun) listingProgressRun += 1; closeModal(); };
+  document.querySelector('#cancel-listing-progress')?.addEventListener('click', cancel);
+  document.querySelector('.modal-backdrop')?.addEventListener('click', (event) => {
+    if (event.target === event.currentTarget) cancel();
+  });
+  const update = (step, state, note) => {
+    if (run !== listingProgressRun) return false;
+    document.querySelectorAll('[data-listing-step]').forEach((item) => {
+      const number = Number(item.dataset.listingStep);
+      item.classList.toggle('done', number < step);
+      item.classList.toggle('active', number === step);
+      const label = item.querySelector('span');
+      if (label) label.textContent = number < step ? '已完成' : number === step ? state : '等待中';
+    });
+    const fill = document.querySelector('#listing-progress-fill');
+    if (fill) fill.style.width = `${[28, 64, 92][step - 1]}%`;
+    const noteRoot = document.querySelector('#listing-progress-note');
+    if (noteRoot) noteRoot.textContent = note;
+    return true;
+  };
+  setTimeout(() => update(2, '处理中', '链接有效。正在核对可直接展示给顾客的六项资料。'), 80);
+  setTimeout(() => update(3, '处理中', '资料已整理。这个环节不联网读取 1688，正在立即生成审核结果。'), 180);
+  setTimeout(() => { if (update(3, '已完成', '审核单已生成。')) openQuickListingReview(sourceUrl); }, LISTING_REVIEW_DELAY_MS);
+}
+
 function openQuickListingReview(sourceUrl) {
   const draft = createSmartListingDraft(sourceUrl);
   // Merchant-provided links are pre-selected.  A listing needs only the six
@@ -716,7 +747,7 @@ function openQuickListingReview(sourceUrl) {
     !(Number(draft.price) > 0) && '售价', !(Number(draft.stock) > 0) && '可接单库存',
   ].filter(Boolean);
   if (actionable.length) {
-    modal(`<div class="modal-title"><div><p class="eyebrow">链接审核结果</p><h2>系统正在补齐资料</h2></div><button class="icon" id="close-modal">关闭</button></div><div class="quick-review blocked"><b>暂缺：${esc(actionable.join('、'))}</b><p>这件商品先留在后台自动补全，不会被错误上到货架。补齐后会自动进入可上货审核。</p><div class="modal-actions"><button class="primary" id="close-cancel">知道了</button></div></div>`);
+    modal(`<div class="modal-title"><div><p class="eyebrow">上货暂停 · 资料不足</p><h2>系统没有把它上错货架</h2></div><button class="icon" id="close-modal">关闭</button></div><div class="quick-review blocked"><b>目前卡在：${esc(actionable.join('、'))}</b><p>链接已通过校验；此商品缺少顾客必须看到的资料，因此暂不展示到货架。不是链接地址错误，也不需要换链接。</p><div class="quick-solution"><b>下一步怎么做</b><span>系统会保留当前链接和已读资料。补齐上述字段后，再点“读取资料并审核上货”即可继续。</span></div><div class="modal-actions"><button class="primary" id="close-cancel">知道了</button></div></div>`);
     return;
   }
   const profit = calculateProfit(draft);
@@ -1105,8 +1136,8 @@ function bind() {
     if (!input.trim()) { toast('先粘贴一条或多条 1688 商品链接'); return; }
     const existingUrls = state.products.map((product) => product.sourceUrl).filter(Boolean);
     const preview = parse1688Links(input, existingUrls);
-    if (preview.accepted.length === 1 && !preview.duplicates.length && !preview.invalid.length) { openQuickListingReview(preview.accepted[0]); return; }
-    if (preview.duplicates.length === 1 && !preview.accepted.length && !preview.invalid.length) { openQuickListingReview(preview.duplicates[0]); return; }
+    if (preview.accepted.length === 1 && !preview.duplicates.length && !preview.invalid.length) { showListingProgress(preview.accepted[0]); return; }
+    if (preview.duplicates.length === 1 && !preview.accepted.length && !preview.invalid.length) { showListingProgress(preview.duplicates[0]); return; }
     state.sourceImportPreview = preview;
     render();
     showAutoReadResult(state.sourceImportPreview);
